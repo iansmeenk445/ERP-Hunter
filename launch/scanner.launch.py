@@ -21,12 +21,17 @@ def _build_nodes(context):
 
     mission_config_file = LaunchConfiguration('mission_config_file').perform(context)
     use_sim_time = False
+    inspection_only = False
     try:
         with open(mission_config_file, 'r') as config_stream:
             mission_config = yaml.safe_load(config_stream) or {}
         use_sim_time = bool(mission_config.get('runtime', {}).get('use_sim_time', False))
+        inspection_only = (
+            mission_config.get('pipeline', {}).get('camera_mode') == 'inspection_only'
+        )
     except Exception:
         use_sim_time = False
+        inspection_only = False
 
     # Launch arguments
     mission_config_arg = DeclareLaunchArgument(
@@ -56,16 +61,19 @@ def _build_nodes(context):
         output='screen'
     )
 
-    tracker_node = Node(
-        package='aerial_micro_inspection',
-        executable='gimbal_tracker',
-        name='gimbal_tracker',
-        output='screen',
-        parameters=[{
-            'mission_config_file': LaunchConfiguration('mission_config_file'),
-            'configs_dir':         configs_dir
-        }]
-    )
+    nodes = []
+
+    if not inspection_only:
+        nodes.append(Node(
+            package='aerial_micro_inspection',
+            executable='gimbal_tracker',
+            name='gimbal_tracker',
+            output='screen',
+            parameters=[{
+                'mission_config_file': LaunchConfiguration('mission_config_file'),
+                'configs_dir':         configs_dir
+            }]
+        ))
 
     #TODO: Make sure the given value is either 'ai' or 'color'.
     is_ai = PythonExpression(["'", LaunchConfiguration('det_mode'), "' == 'ai'"])
@@ -96,10 +104,10 @@ def _build_nodes(context):
     return [
         param,
         gimbal_node,
-        tracker_node,
+        *nodes,
         color_detector_node,
         micro_detector_node,
-        ai_detector_node
+        ai_detector_node,
     ]
 
 

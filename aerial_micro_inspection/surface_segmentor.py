@@ -20,6 +20,8 @@ from aerial_micro_inspection_interfaces.msg import ObjectDetectionResult
 from ultralytics import YOLO
 from ultralytics.engine.results import Results
 
+from aerial_micro_inspection.utils import resolve_surface_camera_topic, is_inspection_only_mode
+
 
 class SurfaceSegmentorNode(Node):
     def __init__(self):
@@ -75,7 +77,7 @@ class SurfaceSegmentorNode(Node):
         self.target_class_id = int(seg_cfg.get('target_class_id', -1))
         input_cfg = self.config.get('input', {})
         output_cfg = self.config.get('output', {})
-        self.camera_topic    = input_cfg.get('nav_rgb_topic', input_cfg.get('nav_image_topic'))
+        self.camera_topic = resolve_surface_camera_topic(self.config)
         self.img_type        = self.config['input']['img_type']
         det_topic            = output_cfg.get('surface_segmentation_topic', output_cfg.get('detection_topic'))
         vis_topic            = output_cfg.get('surface_segmentation_vis_topic', output_cfg.get('detection_vis_topic'))
@@ -92,6 +94,11 @@ class SurfaceSegmentorNode(Node):
             durability=DurabilityPolicy.VOLATILE
         )
         
+        mode_label = 'inspection_only' if is_inspection_only_mode(self.config) else 'dual_camera'
+        self.get_logger().info(
+            f'Surface segmentor ({mode_label}) subscribing to {self.camera_topic}'
+        )
+
         self.sub = self.create_subscription(
             Image, self.camera_topic, self.image_callback, qos)
         self.det_pub = self.create_publisher(

@@ -10,6 +10,8 @@ from aerial_micro_inspection_interfaces.msg import ObjectDetectionResult
 from cv_bridge import CvBridge
 from rclpy.duration import Duration
 
+from aerial_micro_inspection.utils import resolve_surface_camera_topic, is_inspection_only_mode
+
 class ColorDetector(Node):
     def __init__(self):
         super().__init__('color_detector')
@@ -24,7 +26,7 @@ class ColorDetector(Node):
 
         input_cfg = self.config.get('input', {})
         output_cfg = self.config.get('output', {})
-        img_t  = input_cfg.get('nav_rgb_topic', input_cfg.get('nav_image_topic'))
+        img_t = resolve_surface_camera_topic(self.config)
         det_t  = output_cfg.get('surface_segmentation_topic', output_cfg.get('detection_topic'))
         self.vis_enabled  = bool(self.config['visualization'])
         self.min_size = color_cfg['min_size']
@@ -58,7 +60,8 @@ class ColorDetector(Node):
 
         self._last_time = self.get_clock().now() - Duration(seconds=1.0)
 
-        self.get_logger().info('ColorDetector ready')
+        mode_label = 'inspection_only' if is_inspection_only_mode(self.config) else 'dual_camera'
+        self.get_logger().info(f'ColorDetector ready ({mode_label}) on {img_t}')
 
 
     def visualize(self, img, mask):

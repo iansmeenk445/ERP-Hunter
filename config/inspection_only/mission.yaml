@@ -1,0 +1,66 @@
+---
+# Single-camera MVP: zoom / inspection camera for surface + micro detection.
+# Nav camera topics are unused in this mode.
+
+input:
+  video_device: ""
+  inspection_topic: "/inspection_cam/rgb_image/image_raw"
+  gimbal_orientation_topic: "/gimbal_orientation"
+  pan_tilt_calibration: "simulation/cameras_sim.yaml"
+  img_type: "rect"
+
+output:
+  surface_segmentation_topic: "/surf_seg/segment"
+  surface_segmentation_vis_topic: "/surf_seg/vis_image"
+  micro_detection_topic: "/micro_det/detections"
+  micro_detection_vis_topic: "/micro_det/vis_image"
+  gimbal_planning_img_topic: "/planning/vis_image"
+  gimbal_setpoint_topic: "/gimbal/setpoint"
+
+pipeline:
+  camera_mode: "inspection_only"
+  det_mode: "ai"
+  planning_mode: "sweeping"
+  fixed_standoff_m: 3.0
+  sweep_tile_fraction: 0.5
+  sweeping_overlap: 0.2
+  min_cell_occupancy: 0.3
+  enable_nav_tracker_mode: false
+  waypoint_hold_time: 3.0
+
+surface_segmentation:
+  confidence_threshold: 0.25
+  iou_threshold: 0.3
+  # Tree-tuned model (preferred once available):
+  # target_class_id: 0
+  # path: "/ws/src/aerial_micro_inspection/weights/yolo11n_tree_seg_tuned.pt"
+  target_class_id: 2
+  path: "/ws/src/aerial_micro_inspection/weights/yolo11s-seg.pt"
+
+color_segmentation:
+  min_size: 10.0
+  h_min: 10
+  h_max: 60
+  s_min: 120
+  s_max: 255
+  v_min: 120
+  v_max: 255
+
+micro_detection:
+  path: "/ws/src/aerial_micro_inspection/weights/yolov10n_eggs.pt"
+  confidence_threshold: 0.05
+  iou_threshold: 0.1
+
+gimbal:
+  serial_port: "/dev/ttyTHS1"
+  baudrate: 115200
+  mavlink_url: "udpin:0.0.0.0:14540"
+
+runtime:
+  use_sim_time: true
+  use_trt: false
+  downsample_visualization: false
+  visualization_width: 240
+  visualization_height: 160
+
+visualization: true
