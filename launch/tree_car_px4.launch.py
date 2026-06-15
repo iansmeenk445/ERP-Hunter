@@ -80,6 +80,7 @@ def generate_launch_description():
         output='screen'
     )
 
+    # Node bridge between px4 and ros2. 
     xrce_agent = ExecuteProcess(
         cmd=['MicroXRCEAgent', 'udp4', '-p', xrce_udp_port],
         output='screen'
@@ -87,6 +88,7 @@ def generate_launch_description():
 
     pkg_share = get_package_share_directory("aerial_micro_inspection") 
 
+    # Bridge between Gazebo and ros2
     bridge = Node(
         package="ros_gz_bridge",
         executable="parameter_bridge",
@@ -105,6 +107,7 @@ def generate_launch_description():
         output="screen",
     )
 
+    #Tf - Transformation
     gt_pose_tf = Node(
         package='aerial_micro_inspection',
         executable='gazebo_pose_topics_to_tf',
@@ -155,3 +158,6 @@ def generate_launch_description():
         TimerAction(period=8.2, actions=[gt_pose_tf]),
         TimerAction(period=9.0, actions=[mission_node]),
     ])
+
+
+# Init the nodes and starting the nodes -> launching file
