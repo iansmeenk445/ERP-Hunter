@@ -36,8 +36,24 @@ def _build_nodes(context):
         'det_mode',
     )
 
+    zoom_cfg = mission_config.get('zoom_transformation', {}) if isinstance(mission_config, dict) else {}
+    wide_view_value = float(zoom_cfg.get('wide_view_value', 1.5708))
+    zoom_view_value = float(zoom_cfg.get('zoom_view_value', 0.16057))
+
     zoom_transform_node = Node(
-        
+        package='aerial_micro_inspection',
+        executable='zoom_transform_node',
+        name='camera_zoom_transformer',
+        output='screen',
+        parameters=[{
+            'mission_config_file': LaunchConfiguration('mission_config_file'),
+            'wide_view_value': wide_view_value,
+            'zoom_view_value': zoom_view_value,
+            # Defaults inside node:
+            # - input_topic from mission input.nav_rgb_topic
+            # - wide_output_topic=/camera/wide/image_raw
+            # - zoom_output_topic=/camera/zoom/image_raw
+        }]
     )
 
     gimbal_node = Node(
@@ -99,6 +115,7 @@ def _build_nodes(context):
 
     return [
         param,
+        zoom_transform_node,
         gimbal_node,
         tracker_node,
         color_detector_node,

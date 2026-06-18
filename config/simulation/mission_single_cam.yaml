@@ -1,8 +1,11 @@
 ---
 input: 
   video_device:               ""                         
-  nav_rgb_topic:              "/nav_cam/rgb_image/image_raw"
-  inspection_topic:           "/inspection_cam/rgb_image/image_raw"
+  # raw navigation camera stream (physical/sim input)
+  nav_rgb_raw_topic:          "/nav_cam/rgb_image/image_raw"
+  # processed topics used by the pipeline (provided by zoom_transform_node)
+  nav_rgb_topic:              "/camera/wide/image_raw"
+  inspection_topic:           "/camera/zoom/image_raw"
   nav_depth_topic:            "/nav_cam/depth_image/image_raw"
   drone_states_topic:         ""
   gimbal_orientation_topic:   "/gimbal_orientation"
