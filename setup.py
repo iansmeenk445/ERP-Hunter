@@ -89,7 +89,6 @@ setup(
             'camera_node = aerial_micro_inspection.camera_node:main',
             'gimbal_node = aerial_micro_inspection.gimbal_node:main',
             'gimbal_tracker = aerial_micro_inspection.gimbal_tracker:main',
-            'zoom_transform_node = aerial_micro_inspection.zoom_transform_node:main',
             'color_detector = aerial_micro_inspection.color_detector:main',
             'surface_segmentor = aerial_micro_inspection.surface_segmentor:main',
             'micro_detector = aerial_micro_inspection.micro_detector:main',
